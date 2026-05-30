@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Results: {{ poll.question }}{% endblock %}
+
+{% block content %}
+<div class="poll-container">
+    <h2>Poll Results</h2>
+    <p class="poll-question" style="font-size: 1.2rem; font-weight: 600; margin-bottom: 1.5rem;">
+        {{ poll.question }}
+    </p>
+
+    <!-- Calculate total votes across all options -->
+    {% set total_votes = poll.options | map(attribute='votes') | sum %}
+
+    <div class="results-list" style="margin-bottom: 2rem;">
+        {% for option in poll.options %}
+        <!-- Avoid division by zero if nobody has voted yet -->
+        {% if total_votes > 0 %}
+        {% set percentage = (option.votes / total_votes * 100) | round(1) %}
+        {% else %}
+        {% set percentage = 0 %}
+        {% endif %}
+
+        <div class="result-item" style="margin-bottom: 1.25rem;">
+            <div class="result-info"
+                style="display: flex; justify-content: space-between; font-weight: 500; font-size: 0.95rem; margin-bottom: 0.3rem;">
+                <span>{{ option.option_text }}</span>
+                <span>{{ option.votes }} vote{{ 's' if option.votes != 1 }} ({{ percentage }}%)</span>
+            </div>
+
+            <!-- Progress Bar Wrapper -->
+            <div class="progress-bar-bg"
+                style="background-color: #e0e0e0; height: 12px; border-radius: 6px; overflow: hidden; width: 100%;">
+                <!-- Filled dynamic progress bar -->
+                <div class="progress-bar-fill"
+                    style="background-color: var(--primary-color); height: 100%; width: {{ percentage }}%; transition: width 0.5s ease-in-out;">
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 1.5rem 0;">
+
+    <div class="total-stats" style="color: #666; font-size: 0.9rem; margin-bottom: 1.5rem;">
+        <strong>Total Votes Cast:</strong> {{ total_votes }}
+    </div>
+
+    <!-- Navigation Action Links -->
+    <div class="actions" style="display: flex; gap: 10px;">
+        <a href="{{ url_for('main.view_poll', poll_id=poll.id) }}" class="btn btn-success"
+            style="text-align: center; text-decoration: none; flex: 1;">
+            Back to Poll
+        </a>
+        <a href="/" class="btn btn-primary"
+            style="text-align: center; text-decoration: none; flex: 1; background-color: #6c757d;">
+            All Polls
+        </a>
+    </div>
+</div>
+{% endblock %}
